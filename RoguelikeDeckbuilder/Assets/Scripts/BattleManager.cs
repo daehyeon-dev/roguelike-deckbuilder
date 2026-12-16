@@ -1,8 +1,6 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
-using TMPro;
-using Unity.VisualScripting;
 using UnityEngine;
 
 public class BattleManager : MonoBehaviour
@@ -22,6 +20,7 @@ public class BattleManager : MonoBehaviour
     [SerializeField] private UnitAttack _playerUnitAttack;
     [SerializeField] private BattleUnitBase _enemyUnit;
 	[SerializeField] private UnitAttack _enemyUnitAttack;
+	[SerializeField] private InputManager _inputManager;
 	[Header("UI")]
 	//[SerializeField] private List<CardData> hand = new List<CardData>();
 	[SerializeField] private List<CardUIObject> handUI = new List<CardUIObject>();
@@ -55,36 +54,47 @@ public class BattleManager : MonoBehaviour
 		}
 	}
 	//Unity Lifecycle
-	private void Awake()
-	{
-
-	}
 
     private void OnEnable()
     {
-        InputManager.Instance.OnCardSlot1Pressed += () => UseCard(0);
-        InputManager.Instance.OnCardSlot2Pressed += () => UseCard(1);
-		InputManager.Instance.OnCardSlot3Pressed += () => UseCard(2);
-		InputManager.Instance.OnCardSlot4Pressed += () => UseCard(3);
-		InputManager.Instance.OnCardSlot4Pressed -= () => UseCard(4);
+		if (_inputManager != null)
+		{
+            _inputManager.OnCardSlotPressed += UseCard;
+		}
+		else
+		{
+			Debug.LogError("InputManager is Null");
+		}
+		foreach (var handCard in handUI)
+		{
+			handCard.OnCardClicked += UseCard;
+		}
     }
 
     private void Start()
     {
-        foreach (var handCard in handUI)
-		{
-			handCard.OnCardClicked += UseCard;
-		}
+
 		StartPlayerTurn();
     }
 
-    private void Update()
-    {
-        
+	private void OnDisable()
+	{
+		if (_inputManager != null)
+		{
+            _inputManager.OnCardSlotPressed -= UseCard;
+		}
+		else
+		{
+            Debug.LogError("InputManager is Null");
+        }
+		foreach (var handCard in handUI)
+		{
+			handCard.OnCardClicked -= UseCard;
+		}
     }
-	
-	//region Public Methods
-	public void CallPlayerTurnEnd()
+
+    //region Public Methods
+    public void CallPlayerTurnEnd()
 	{
 		PlayerTurnEnd();
 	}

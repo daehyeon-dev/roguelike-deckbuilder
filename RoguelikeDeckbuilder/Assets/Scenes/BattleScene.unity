@@ -250,6 +250,7 @@ MonoBehaviour:
   _playerUnitAttack: {fileID: 1631615802}
   _enemyUnit: {fileID: 1592291029}
   _enemyUnitAttack: {fileID: 1592291030}
+  _inputManager: {fileID: 1631615801}
   handUI:
   - {fileID: 2045560036}
   - {fileID: 43800772}

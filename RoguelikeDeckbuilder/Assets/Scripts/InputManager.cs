@@ -1,5 +1,4 @@
 using System;
-using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -8,21 +7,11 @@ public class InputManager : MonoBehaviour
 {
 	//SerializeField
 	//private variables
-    private static InputManager _instance;
-    private InputAction _firstCardInput;
-    private InputAction _secondCardInput;
-    private InputAction _thirdCardInput;
-    private InputAction _fourthCardInput;
-    private InputAction _fifthCardInput;
-    //private InputAction _eAttackInput;
+    private readonly List<InputAction> _cardInputs = new List<InputAction>();
     //private components
     private PlayerInput _playerInput;
     //Events
-    public event Action OnCardSlot1Pressed;
-    public event Action OnCardSlot2Pressed;
-    public event Action OnCardSlot3Pressed;
-    public event Action OnCardSlot4Pressed;
-    public event Action OnCardSlot5Pressed;
+    public event Action<int> OnCardSlotPressed;
     //public property
     public static InputManager Instance { get; private set; }
 	//Unity Lifecycle
@@ -35,72 +24,55 @@ public class InputManager : MonoBehaviour
         else
         {
             Destroy(gameObject);
+            return;
         }
         if(_playerInput == null)
         {
             _playerInput = GetComponent<PlayerInput>();
         }
-        _firstCardInput = _playerInput.actions["FirstCardUse"];
-        _secondCardInput = _playerInput.actions["SecondCardUse"];
-        _thirdCardInput = _playerInput.actions["ThirdCardUse"];
-        _fourthCardInput = _playerInput.actions["FourthCardUse"];
-        _fifthCardInput = _playerInput.actions["FifthCardUse"];
+        _cardInputs.Add(_playerInput.actions["FirstCardUse"]);
+        _cardInputs.Add(_playerInput.actions["SecondCardUse"]);
+        _cardInputs.Add(_playerInput.actions["ThirdCardUse"]);
+        _cardInputs.Add(_playerInput.actions["FourthCardUse"]);
+        _cardInputs.Add(_playerInput.actions["FifthCardUse"]);
     }
 
     private void OnEnable()
     {
-		_firstCardInput.performed += HandleFirstCard;
-        _secondCardInput.performed += HandleSecondCard;
-        _thirdCardInput.performed += HandleThirdCard;
-        _fourthCardInput.performed += HandleFourthCard;
-        _fifthCardInput.performed += HandleFifthCard;
-    }
-
-    private void Start()
-    {
-        
-    }
-
-    private void Update()
-    {
-        
+        if (Instance != this)
+        {
+            return;
+        }
+        foreach (var action in _cardInputs)
+        {
+            action.performed += HandleCard;
+        }
     }
 
 	private void OnDisable()
     {
-        _firstCardInput.performed -= HandleFirstCard;
-        _secondCardInput.performed -= HandleSecondCard;
-        _thirdCardInput.performed -= HandleThirdCard;
-        _fourthCardInput.performed-= HandleFourthCard;
-        _fifthCardInput.performed -= HandleFifthCard;
+        if (Instance != this)
+        {
+            return;
+        }
+        foreach (var action in _cardInputs)
+        {
+            action.performed -= HandleCard;
+        }
     }
 
     //region Public Methods
 
     //region Private Methods
-    private void HandleFirstCard(InputAction.CallbackContext context)
-	{
-        OnCardSlot1Pressed?.Invoke();
-	}
+    private void HandleCard(InputAction.CallbackContext context)
+    {
+        int index = _cardInputs.IndexOf(context.action);
 
-    private void HandleSecondCard(InputAction.CallbackContext context)
-    {
-        OnCardSlot2Pressed?.Invoke();
-    }
+        if (index < 0)
+            return;
 
-    private void HandleThirdCard(InputAction.CallbackContext context)
-    {
-        OnCardSlot3Pressed?.Invoke();
+        OnCardSlotPressed?.Invoke(index);
     }
-    private void HandleFourthCard(InputAction.CallbackContext context)
-    {
-        OnCardSlot4Pressed?.Invoke();
-    }
-    private void HandleFifthCard(InputAction.CallbackContext context)
-    {
-        OnCardSlot5Pressed?.Invoke();
-    }
-
     //region Gizmos
 
 }
