@@ -1,20 +1,19 @@
 using System;
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 public class BattleUnitBase : MonoBehaviour
 {
 	//SerializeField
 	[Header("Stats")]
+	[Min(1)]
 	[SerializeField] private int _maxHealth = 100;
 	//private variables
 	private int _currentHealth;
-	private bool _isDead = false;
 	//private components
 
 	//Events
 	public event Action<int,int> OnHPChanged;
+	public event Action OnDeath;
 	//public property
 	public int CurrentHealth
 	{
@@ -24,54 +23,60 @@ public class BattleUnitBase : MonoBehaviour
 		}
 		private set
 		{
-			_currentHealth = value;
+			int newHealth = Mathf.Clamp(value, 0, MaxHealth);
+			if (newHealth == CurrentHealth)
+				return;
+			_currentHealth = newHealth;
 			OnHPChanged?.Invoke(_currentHealth, _maxHealth);
 		}
 	}
 	public int MaxHealth => _maxHealth;
-	public bool IsDead => _isDead;
+	public bool IsDead => CurrentHealth <= 0;
 	//Unity Lifecycle
 	protected virtual void Awake()
 	{
+		_maxHealth = Mathf.Max(1, MaxHealth);
 		_currentHealth = _maxHealth;
 	}
-	
-    protected virtual void Start()
-    {
 
-    }
-
-    protected virtual void Update()
-    {
-        
-    }
-	
 	//region Public Methods
 	public void TakeDamage(int damage)
 	{
-		if (_isDead)
-			return;
-        CurrentHealth -= damage;
-        Debug.Log($"{gameObject.name} Get {damage} damage. Current HP is {CurrentHealth}");
-		if (CurrentHealth <= 0)
-			Dead();
+        if (IsDead)
+            return;
+        if (damage <= 0)
+            return;
+        HPChange(-1 * damage);
 	}
 	public void Heal(int healAmount)
 	{
-		if (_isDead)
-			return;
-        CurrentHealth = Math.Min(_maxHealth, healAmount+CurrentHealth);
-        Debug.Log($"{gameObject.name} Get {healAmount} recovery. Current HP is {CurrentHealth}");
+        if (IsDead)
+            return;
+        if (healAmount <= 0)
+            return;
+        HPChange(healAmount);
 	}
 	//region Private Methods
 	private void Dead()
 	{
-		if (_isDead)
-			return;
         Debug.Log($"{gameObject.name} is Dead");
-		_isDead = true;
+		OnDeath?.Invoke();
 		gameObject.SetActive(false);
 	}
+
+	private void HPChange(int amount)
+	{
+		int availableHeal = MaxHealth - CurrentHealth;
+		int availabeDamage = -1 * CurrentHealth;
+		int actualAmount = Math.Clamp(amount, availabeDamage, availableHeal);
+		CurrentHealth += actualAmount;
+		if(actualAmount < 0)
+            Debug.Log($"{gameObject.name} Get {-1 * actualAmount} damage. Current HP is {CurrentHealth}");
+		else if(actualAmount > 0)
+            Debug.Log($"{gameObject.name} Get {actualAmount} recovery. Current HP is {CurrentHealth}");
+        if (CurrentHealth <= 0)
+			Dead();
+    }
 	//region Gizmos
 
 }
