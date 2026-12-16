@@ -1,5 +1,3 @@
-using System.Collections;
-using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 
@@ -37,17 +35,13 @@ public class BattleUIManager : MonoBehaviour
         _player.OnHPChanged += RefreshPlayerHPText;
         _enemy.OnHPChanged += RefreshEnemyHPText;
         _battleManager.OnEnergyChanged += RefreshEnergyText;
+        _battleManager.OnGameEnd += RefreshTurnText;
+        RefreshUI();
     }
 
     private void Start()
     {
-        RefreshPlayerHPText(_player.CurrentHealth, _player.MaxHealth);
-        RefreshEnemyHPText(_enemy.CurrentHealth, _enemy.MaxHealth);
-    }
-
-    private void Update()
-    {
-        
+        RefreshUI();
     }
 
     private void OnDisable()
@@ -56,6 +50,7 @@ public class BattleUIManager : MonoBehaviour
         _player.OnHPChanged -= RefreshPlayerHPText;
         _enemy.OnHPChanged -= RefreshEnemyHPText;
         _battleManager.OnEnergyChanged -= RefreshEnergyText;
+        _battleManager.OnGameEnd -= RefreshTurnText;
     }
 
     //region Public Methods
@@ -64,17 +59,17 @@ public class BattleUIManager : MonoBehaviour
     private void RefreshTurnText()
     {
         var currentTurn = _battleManager.CurrentTurn;
-        if (currentTurn == BattleManager.BattleTurnState.Busy)
+        if (currentTurn == BattleManager.BattleTurnState.BattleEnd)
+        {
+            _turnText.text = currentTurn.ToString();
             return;
-
-        _turnText.text = currentTurn.ToString();
-
+        }
+        _turnText.text = _battleManager.CurrentTurnOwner.ToString();
     }
 
     private void RefreshEnemyHPText(int currentHP, int maxHP)
 	{
 		RefreshHPText(_enemyHP, currentHP, maxHP);
-
     }
     private void RefreshPlayerHPText(int currentHP, int maxHP)
     {
@@ -89,6 +84,14 @@ public class BattleUIManager : MonoBehaviour
     private void RefreshEnergyText(int currentEnergy, int maxEnergy)
     {
         _energyText.text = $"Energy\n{currentEnergy} / {maxEnergy}";
+    }
+
+    private void RefreshUI()
+    {
+        RefreshTurnText();
+        RefreshPlayerHPText(_player.CurrentHealth, _player.MaxHealth);
+        RefreshEnemyHPText(_enemy.CurrentHealth, _enemy.MaxHealth);
+        RefreshEnergyText(_battleManager.CurrentEnergy, _battleManager.MaxEnergy);
     }
     //region Gizmos
 

@@ -6,10 +6,14 @@ using UnityEngine;
 public class BattleManager : MonoBehaviour
 {
 	//enum
+	public enum TurnOwner
+	{
+		Player,
+		Enemy
+	}
 	public enum BattleTurnState
 	{
-		PlayerTurn,
-		EnemyTurn,
+		Actable,
 		Busy,
 		BattleEnd
 	}
@@ -28,6 +32,7 @@ public class BattleManager : MonoBehaviour
 	[SerializeField] private CardManager _cardManager;
 	//private variables
 	private BattleTurnState _currentTurn;
+	private TurnOwner _currentTurnOwner;
     private int _maxEnergy = 3;
 	private int _currentEnergy;
 	//private components
@@ -35,23 +40,51 @@ public class BattleManager : MonoBehaviour
 	//Events
 	public event Action OnTurnChanged;
 	public event Action<int, int> OnEnergyChanged;
+	public event Action OnGameEnd;
 	//public property
+	public TurnOwner CurrentTurnOwner
+	{	get { return _currentTurnOwner; }
+		private set
+		{
+			if(_currentTurnOwner != value)
+			{
+				_currentTurnOwner = value;
+				OnTurnChanged?.Invoke();
+			}
+		}
+	}
+
 	public BattleTurnState CurrentTurn
 	{
 		get { return _currentTurn; }
-		set { _currentTurn = value;
-			OnTurnChanged?.Invoke();
+		private set
+		{ if(_currentTurn != value)
+			{
+				_currentTurn = value;
+                if (value == BattleTurnState.BattleEnd)
+					OnGameEnd?.Invoke();
+            }
 		}
 	}
 
 	public int CurrentEnergy
 	{
 		get { return _currentEnergy; }
-		set
+		private set
 		{
-			_currentEnergy = value;
+			int newEnergy = Mathf.Clamp(value, 0, _maxEnergy);
+
+
+			if (_currentEnergy == newEnergy)
+				return;
+			_currentEnergy = newEnergy;
 			OnEnergyChanged?.Invoke(CurrentEnergy, _maxEnergy);
 		}
+	}
+
+	public int MaxEnergy
+	{
+		get { return _maxEnergy; }
 	}
 	//Unity Lifecycle
 
@@ -73,7 +106,6 @@ public class BattleManager : MonoBehaviour
 
     private void Start()
     {
-
 		StartPlayerTurn();
     }
 
@@ -104,7 +136,6 @@ public class BattleManager : MonoBehaviour
 	{
 		if (!_playerUnit.IsDead && !_enemyUnit.IsDead)
 		{
-			CurrentTurn = BattleTurnState.Busy;
 			_playerUnitAttack.Attack(_enemyUnit, damage);
 		}
 	}
@@ -113,14 +144,13 @@ public class BattleManager : MonoBehaviour
 	{
 		if(!_playerUnit.IsDead)
 		{
-			CurrentTurn = BattleTurnState.Busy;
 			_playerUnit.Heal(healAmount);
 		}
 	}
 
 	private void EnemyAttackRoutine()
 	{
-		if (CurrentTurn != BattleTurnState.EnemyTurn)
+		if (CurrentTurnOwner != TurnOwner.Enemy)
 			return;
         if (!_playerUnit.IsDead && !_enemyUnit.IsDead)
 		{
@@ -131,29 +161,21 @@ public class BattleManager : MonoBehaviour
 
 	private void StartPlayerTurn()
 	{
-		if(CurrentTurn != BattleTurnState.PlayerTurn)
-		{
-			CurrentTurn = BattleTurnState.PlayerTurn;
-		}
+        CurrentTurnOwner = TurnOwner.Player;
+		CurrentTurn = BattleTurnState.Actable;
 		SetCurrentEnergy();
 		DrawHandCard();
     }
 
 	private void StartEnemyTurn()
 	{
-		if(CurrentTurn != BattleTurnState.EnemyTurn)
-		{
-			CurrentTurn = BattleTurnState.EnemyTurn;
-            EnemyAttackRoutine();
-        }
+        CurrentTurnOwner = TurnOwner.Enemy;
+        EnemyAttackRoutine();
 	}
 
 	private void BattleEnd()
 	{
-		if(CurrentTurn != BattleTurnState.BattleEnd)
-		{
-			CurrentTurn = BattleTurnState.BattleEnd;
-		}
+		CurrentTurn = BattleTurnState.BattleEnd;
 	}
 
 	private IEnumerator EnemyTurnRoutine()
@@ -172,24 +194,24 @@ public class BattleManager : MonoBehaviour
 
 	private void UseCard(int index)
 	{
-        if (CurrentTurn != BattleTurnState.PlayerTurn)
+        if (CurrentTurn != BattleTurnState.Actable)
             return;
-
+		if (CurrentTurnOwner != TurnOwner.Player)
+			return;
         var card = _cardManager.GetHandCard(index);
 
 		if(card == null)
 		{
 			return;
 		}
-        CurrentTurn = BattleTurnState.Busy;
 
         if (card.cost > CurrentEnergy)
         {
             Debug.Log("에너지가 부족합니다.");
-			CurrentTurn = BattleTurnState.PlayerTurn;
             return;
         }
 
+        CurrentTurn = BattleTurnState.Busy;
 
 		card = _cardManager.TakeHandCard(index);
 
@@ -219,7 +241,7 @@ public class BattleManager : MonoBehaviour
         }
 
 
-		CurrentTurn = BattleTurnState.PlayerTurn;
+		CurrentTurn = BattleTurnState.Actable;
 
 		if(_cardManager.IsHandEmpty())
 		{
@@ -247,10 +269,12 @@ public class BattleManager : MonoBehaviour
 
 	private void PlayerTurnEnd()
 	{
-        if (CurrentTurn != BattleTurnState.PlayerTurn)
+        if (CurrentTurn != BattleTurnState.Actable)
         {
 			return;
         }
+		if (CurrentTurnOwner != TurnOwner.Player)
+			return;
         if (!_enemyUnit.IsDead)
 		{
 			DiscardAllHand();
