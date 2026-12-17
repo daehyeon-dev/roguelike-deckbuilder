@@ -33,9 +33,9 @@ public class CardManagerTests
     public void GetHandCard_EmptyHand_ReturnsNull(int index)
     {
         //Act
-        var cardData = _cardManager.GetHandCard(index);
+        var card = _cardManager.GetHandCard(index);
         //Assert
-        Assert.IsNull(cardData);
+        Assert.IsNull(card);
         Assert.IsTrue(_cardManager.IsHandEmpty());
     }
 
@@ -45,9 +45,9 @@ public class CardManagerTests
     public void TakeHandCard_EmptyHand_ReturnsNull(int index)
     {
         //ACT
-        var cardData = _cardManager.TakeHandCard(index);
+        var card = _cardManager.TakeHandCard(index);
         //Assert
-        Assert.IsNull(cardData);
+        Assert.IsNull(card);
         Assert.IsTrue(_cardManager.IsHandEmpty());
     }
 

@@ -316,18 +316,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 811c5237be57dea44956d321c45ca82c, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _handCardList: []
-  _discardCardList: []
-  _deckCardList:
-  - {fileID: 11400000, guid: 7e1c396aa98d895448beb2a98366440a, type: 2}
-  - {fileID: 11400000, guid: 7e1c396aa98d895448beb2a98366440a, type: 2}
+  _originalDeck:
   - {fileID: 11400000, guid: 4cb6eebc5b4a7b142b12d501dd46bb53, type: 2}
   - {fileID: 11400000, guid: e965da71cbf0aac41a3e0e39eb18c37c, type: 2}
-  - {fileID: 11400000, guid: 4cb6eebc5b4a7b142b12d501dd46bb53, type: 2}
-  - {fileID: 11400000, guid: 4cb6eebc5b4a7b142b12d501dd46bb53, type: 2}
-  - {fileID: 11400000, guid: f447a1e64a8b4d24385de1bb7668450e, type: 2}
+  - {fileID: 11400000, guid: 7e1c396aa98d895448beb2a98366440a, type: 2}
   - {fileID: 11400000, guid: f447a1e64a8b4d24385de1bb7668450e, type: 2}
   - {fileID: 11400000, guid: e965da71cbf0aac41a3e0e39eb18c37c, type: 2}
+  - {fileID: 11400000, guid: 4cb6eebc5b4a7b142b12d501dd46bb53, type: 2}
+  - {fileID: 11400000, guid: f447a1e64a8b4d24385de1bb7668450e, type: 2}
+  - {fileID: 11400000, guid: 7e1c396aa98d895448beb2a98366440a, type: 2}
 --- !u!1001 &43800770
 PrefabInstance:
   m_ObjectHideFlags: 0

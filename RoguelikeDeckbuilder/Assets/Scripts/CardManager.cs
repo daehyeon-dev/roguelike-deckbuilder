@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 public class CardManager : MonoBehaviour
 {
@@ -7,9 +8,11 @@ public class CardManager : MonoBehaviour
     private const int handLimit = 5;
     //SerializeField
     [Header("CardList")]
-    [SerializeField] private List<CardData> _handCardList = new List<CardData>();
-    [SerializeField] private List<CardData> _discardCardList = new List<CardData>();
-    [SerializeField] private List<CardData> _deckCardList = new List<CardData>();
+    [FormerlySerializedAs("_deckCardList")]
+    [SerializeField] private List<CardData> _originalDeck = new List<CardData>();
+    private readonly List<CardInstance> _handCardList = new List<CardInstance>();
+    private readonly List<CardInstance> _discardCardList = new List<CardInstance>();
+    private readonly List<CardInstance> _deckCardList = new List<CardInstance>();
 
 
     //private variables
@@ -20,14 +23,14 @@ public class CardManager : MonoBehaviour
 
     //Unity Lifecycle
 	//region Public Methods
-    public CardData GetHandCard(int index)
+    public CardInstance GetHandCard(int index)
     {
         if (IsValidHandIndex(index) == false)
             return null;
         return _handCardList[index];
     }
 
-    public CardData TakeHandCard(int index)
+    public CardInstance TakeHandCard(int index)
     {
         var card = GetHandCard(index);
 
@@ -47,7 +50,7 @@ public class CardManager : MonoBehaviour
         DiscardCard(card);
     }
 
-    public void DiscardCard(CardData card)
+    public void DiscardCard(CardInstance card)
     {
         if(card == null) return;
         _discardCardList.Add(card);
@@ -59,6 +62,21 @@ public class CardManager : MonoBehaviour
         {
             DrawCard();
         }
+    }
+
+    public void InitializeBattleDeck()
+    {
+        _handCardList.Clear();
+        _deckCardList.Clear();
+        _discardCardList.Clear();
+        foreach(var card in _originalDeck)
+        {
+            if(card != null)
+            {
+                _deckCardList.Add(new CardInstance(card));
+            }
+        }
+        ShuffleCardList(_deckCardList);
     }
 
     public void DrawHandCard()
@@ -92,7 +110,7 @@ public class CardManager : MonoBehaviour
     }
 
 
-    private void ShuffleCardList(List<CardData> cardList)
+    private void ShuffleCardList(List<CardInstance> cardList)
     {
         for(int i = cardList.Count - 1; i > 0; i--)
         {

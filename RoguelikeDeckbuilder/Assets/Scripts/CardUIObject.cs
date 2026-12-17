@@ -9,9 +9,9 @@ public class CardUIObject : MonoBehaviour, IPointerClickHandler
 {
 	//SerializeField
 	[Header("CardData")]
-	[SerializeField] private CardData _cardData;
-	[SerializeField] private int _cardIndex;
 	[SerializeField] private TMP_Text _cardText;
+	private CardInstance _cardInstance;
+	private int _cardIndex = -1;
 	//private variables
 
 	//private components
@@ -20,29 +20,15 @@ public class CardUIObject : MonoBehaviour, IPointerClickHandler
 	//public property
 	
 	//Unity Lifecycle
-	private void Awake()
-	{
-		
-	}
-	
-    private void Start()
-    {
-        
-    }
-
-    private void Update()
-    {
-        
-    }
 	
 	//region Public Methods
-	public void SetCardData(CardData cardData, int cardIndex)
+	public void SetCardData(CardInstance cardData, int cardIndex)
 	{
 		if(gameObject.activeSelf == false)
 		{
 			gameObject.SetActive(true);
 		}
-		_cardData = cardData;
+		_cardInstance = cardData;
 		_cardIndex = cardIndex;
 		DrawCardUI();
 	}
@@ -50,7 +36,7 @@ public class CardUIObject : MonoBehaviour, IPointerClickHandler
 	public void Hide()
 	{
         _cardText.text = String.Empty;
-		_cardData = null;
+		_cardInstance = null;
 		_cardIndex = -1;
         gameObject.SetActive(false);
 	}
@@ -64,7 +50,7 @@ public class CardUIObject : MonoBehaviour, IPointerClickHandler
     //region Private Methods
     private void DrawCardUI()
 	{
-		_cardText.text = $"{_cardData.name}\nCost: {_cardData.cost}\n{_cardData.explain}";
+		_cardText.text = $"{_cardInstance.CardName}\nCost: {_cardInstance.Cost}\n{_cardInstance.Explain}";
 	}
 
     //region Gizmos

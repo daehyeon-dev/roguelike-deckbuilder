@@ -106,6 +106,7 @@ public class BattleManager : MonoBehaviour
 
     private void Start()
     {
+		_cardManager.InitializeBattleDeck();
 		StartPlayerTurn();
     }
 
@@ -205,7 +206,7 @@ public class BattleManager : MonoBehaviour
 			return;
 		}
 
-        if (card.cost > CurrentEnergy)
+        if (card.Cost > CurrentEnergy)
         {
             Debug.Log("에너지가 부족합니다.");
             return;
@@ -215,22 +216,22 @@ public class BattleManager : MonoBehaviour
 
 		card = _cardManager.TakeHandCard(index);
 
-        if (card.damage > 0)
+        if (card.Damage > 0)
 		{
-			PlayerAttack(card.damage);
+			PlayerAttack(card.Damage);
 		}
 
-		if(card.healAmount > 0)
+		if(card.HealAmount > 0)
 		{
-			PlayerHeal(card.healAmount);
+			PlayerHeal(card.HealAmount);
         }
 
-		if(card.drawAmount > 0)
+		if(card.DrawAmount > 0)
 		{
-			DrawCard(card.drawAmount);
+			DrawCard(card.DrawAmount);
 		}
 
-		CurrentEnergy -= card.cost;
+		CurrentEnergy -= card.Cost;
 
 		Discard(card);
 
@@ -288,7 +289,7 @@ public class BattleManager : MonoBehaviour
 	//	RefreshHandUI();
 	//}
 
-	private void Discard(CardData cardData)
+	private void Discard(CardInstance cardData)
 	{
 		_cardManager.DiscardCard(cardData);
 		RefreshHandUI();
