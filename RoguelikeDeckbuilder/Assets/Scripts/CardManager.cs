@@ -19,56 +19,37 @@ public class CardManager : MonoBehaviour
     //public property
 
     //Unity Lifecycle
-    private void Awake()
-	{
-		
-	}
-	
-    private void Start()
-    {
-        
-    }
-
-    private void Update()
-    {
-        
-    }
-	
 	//region Public Methods
     public CardData GetHandCard(int index)
     {
-        if (index >= _handCardList.Count || _handCardList[index] == null)
+        if (IsValidHandIndex(index) == false)
             return null;
-        else
-        {
-            var card = _handCardList[index];
-            return card;
-        }
+        return _handCardList[index];
     }
 
     public CardData TakeHandCard(int index)
     {
-        if (index >= _handCardList.Count || _handCardList[index] == null)
-        {
+        var card = GetHandCard(index);
+
+        if (card == null)
             return null;
-        }
-            
-        else
-        {
-            var card = _handCardList[index];
-            _handCardList.RemoveAt(index);
-            return card;
-        }
+           
+        _handCardList.RemoveAt(index);
+        return card;
     }
 
     public void DiscardFromHand(int index)
     {
-        _discardCardList.Add(_handCardList[index]);
-        _handCardList.RemoveAt(index);
+        var card = TakeHandCard(index);
+
+        if (card == null)
+            return;
+        DiscardCard(card);
     }
 
     public void DiscardCard(CardData card)
     {
+        if(card == null) return;
         _discardCardList.Add(card);
     }
 
@@ -89,11 +70,7 @@ public class CardManager : MonoBehaviour
 
     public bool IsHandEmpty()
     {
-        if(_handCardList.Count == 0)
-        {
-            return true;
-        }
-        return false;
+        return _handCardList.Count == 0;
     }
     //region Private Methods
     private void DrawCard()
@@ -131,6 +108,11 @@ public class CardManager : MonoBehaviour
     {
         _deckCardList.AddRange(_discardCardList);
         _discardCardList.Clear();
+    }
+
+    private bool IsValidHandIndex(int index)
+    {
+        return index >= 0 && index < _handCardList.Count;
     }
 	//region Gizmos
 
